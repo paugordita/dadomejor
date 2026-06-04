@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CASINO DICE - Ultra Realista</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #fff;
+            overflow: hidden;
+        }
+        .casino-table {
+            background: radial-gradient(circle, #0a5c36 0%, #05301c 100%);
+            border: 20px solid #4a2c11;
+            border-radius: 50px;
+            box-shadow: 
+                inset 0 0 80px rgba(0,0,0,0.9),
+                0 30px 60px rgba(0,0,0,0.8),
+                0 0 80px rgba(255, 215, 0, 0.15);
+            width: 92%;
+            max-width: 820px;
+            padding: 35px 25px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .casino-table::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(circle at 30% 20%, rgba(255,215,0,0.12) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        h1 {
+            color: #ffd700;
+            text-shadow: 0 0 20px #ffd700, 3px 3px 6px rgba(0,0,0,0.7);
+            margin-bottom: 20px;
+            font-size: 2.6rem;
+            letter-spacing: 4px;
+            animation: glow 2s infinite alternate;
+        }
+        @keyframes glow {
+            from { text-shadow: 0 0 15px #ffd700; }
+            to { text-shadow: 0 0 35px #ffd700, 0 0 60px #ffd700; }
+        }
+        /* Panel de Puntuación */
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            background: rgba(0, 0, 0, 0.45);
+            padding: 18px 25px;
+            border-radius: 18px;
+            margin-bottom: 40px;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+        }
+        .score-box {
+            text-align: center;
+        }
+        .score-box h2 {
+            font-size: 0.9rem;
+            color: #ccc;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+        .score-box p {
+            font-size: 2.3rem;
+            font-weight: 900;
+            color: #ffd700;
+            text-shadow: 0 3px 8px rgba(0,0,0,0.5);
+        }
+        /* Área de los Dados */
+        .dice-area {
+            display: flex;
+            justify-content: center;
+            gap: 75px;
+            height: 160px;
+            align-items: center;
+            margin-bottom: 40px;
+            perspective: 800px;
+        }
+        .dice {
+            width: 90px;
+            height: 90px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.9s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            filter: drop-shadow(0 15px 30px rgba(0,0,0,0.7));
+        }
+        /* Caras mejoradas */
+        .face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            border: 3px solid #bbb;
+            border-radius: 18px;
+            display: grid;
+            grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+            padding: 10px;
+            box-sizing: border-box;
+            box-shadow: inset 0 0 18px rgba(0,0,0,0.25),
+                        0 6px 12px rgba(0,0,0,0.4);
+            transition: all 0.3s;
+        }
+        .face.show-1 { transform: rotateY(0deg) translateZ(45px); }
+        .face.show-6 { transform: rotateY(180deg) translateZ(45px); }
+        .face.show-2 { transform: rotateY(-90deg) translateZ(45px); }
+        .face.show-5 { transform: rotateY(90deg) translateZ(45px); }
+        .face.show-3 { transform: rotateX(90deg) translateZ(45px); }
+        .face.show-4 { transform: rotateX(-90deg) translateZ(45px); }
+        /* Puntos más grandes y brillantes */
+        .dot {
+            width: 17px;
+            height: 17px;
+            background: #222;
+            border-radius: 50%;
+            box-shadow: 0 0 8px rgba(255,255,255,0.6),
+                        inset 0 0 4px rgba(0,0,0,0.4);
+        }
+        .show-1 .dot { grid-area: 2 / 2; }
+        .show-2 .dot { grid-area: 1 / 1; }
+        .show-2 .dot:nth-child(2) { grid-area: 3 / 3; }
+        .show-3 .dot { grid-area: 1 / 1; }
+        .show-3 .dot:nth-child(2) { grid-area: 2 / 2; }
+        .show-3 .dot:nth-child(3) { grid-area: 3 / 3; }
+        .show-4 .dot { grid-area: 1 / 1; }
+        .show-4 .dot:nth-child(2) { grid-area: 1 / 3; }
+        .show-4 .dot:nth-child(3) { grid-area: 3 / 1; }
+        .show-4 .dot:nth-child(4) { grid-area: 3 / 3; }
+        .show-5 .dot { grid-area: 1 / 1; }
+        .show-5 .dot:nth-child(2) { grid-area: 1 / 3; }
+        .show-5 .dot:nth-child(3) { grid-area: 2 / 2; }
+        .show-5 .dot:nth-child(4) { grid-area: 3 / 1; }
+        .show-5 .dot:nth-child(5) { grid-area: 3 / 3; }
+        .show-6 .dot { grid-area: 1 / 1; }
+        .show-6 .dot:nth-child(2) { grid-area: 1 / 3; }
+        .show-6 .dot:nth-child(3) { grid-area: 2 / 1; }
+        .show-6 .dot:nth-child(4) { grid-area: 2 / 3; }
+        .show-6 .dot:nth-child(5) { grid-area: 3 / 1; }
+        .show-6 .dot:nth-child(6) { grid-area: 3 / 3; }
+        /* Botón Lanzar */
+        .roll-btn {
+            background: linear-gradient(180deg, #ffd700, #c5a000);
+            color: #111;
+            border: none;
+            padding: 18px 55px;
+            font-size: 1.35rem;
+            font-weight: 900;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.5);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            min-width: 260px;
+        }
+        .roll-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 40px rgba(255, 215, 0, 0.7);
+        }
+        .roll-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        }
+        .roll-btn:disabled {
+            background: #555;
+            color: #888;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        /* Historial mejorado */
+        .history {
+            margin-top: 35px;
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+            border-radius: 16px;
+            max-height: 160px;
+            overflow-y: auto;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .history h3 {
+            font-size: 1rem;
+            color: #ffd700;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .history-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column-reverse;
+            gap: 8px;
+            font-size: 0.95rem;
+            color: #eee;
+        }
+        .history-list li {
+            padding: 8px 12px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .history-list li strong {
+            color: #ffd700;
+        }
+        .history-list li span {
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+    <div class="casino-table">
+        <h1>CASINO DICE</h1>
+       
+        <div class="score-board">
+            <div class="score-box">
+                <h2>Última Suma</h2>
+                <p id="total-score">0</p>
+            </div>
+            <div class="score-box">
+                <h2>Lanzamientos</h2>
+                <p id="roll-count">0</p>
+            </div>
+        </div>
+        <div class="dice-area">
+            <!-- Dado Izquierdo -->
+            <div class="dice" id="dice1">
+                <!-- Todas las caras -->
+                <div class="face show-1"><span class="dot"></span></div>
+                <div class="face show-6"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                <div class="face show-2"><span class="dot"></span><span class="dot"></span></div>
+                <div class="face show-5"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                <div class="face show-3"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                <div class="face show-4"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+            </div>
+            <!-- Dado Derecho -->
+            <div class="dice" id="dice2">
+                <div class="face show-1"><span class="dot"></span></div>
+                <div class="face show-6"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                <div class="face show-2"><span class="dot"></span><span class="dot"></span></div>
+                <div class="face show-5"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                <div class="face show-3"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                <div class="face show-4"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+            </div>
+        </div>
+        <button class="roll-btn" id="roll-button">Lanzar Dados</button>
+        <div class="history">
+            <h3>Historial de la Mesa</h3>
+            <ul class="history-list" id="history-list">
+                <li>Mesa limpia. ¡Haz tu primer lanzamiento!</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        let rollCount = 0;
+
+        const faceRotations = {
+            1: { x: 0, y: 0 },
+            6: { x: 0, y: 180 },
+            2: { x: 0, y: 90 },
+            5: { x: 0, y: -90 },
+            3: { x: -90, y: 0 },
+            4: { x: 90, y: 0 }
+        };
+
+        function rollDice() {
+            const button = document.getElementById('roll-button');
+            const dice1 = document.getElementById('dice1');
+            const dice2 = document.getElementById('dice2');
+            
+            button.disabled = true;
+
+            // Resultados reales
+            const result1 = Math.floor(Math.random() * 6) + 1;
+            const result2 = Math.floor(Math.random() * 6) + 1;
+            const total = result1 + result2;
+
+            // Rotaciones extra para efecto caótico y vibrante
+            const extraTurnsX1 = (Math.floor(Math.random() * 5) + 4) * 360;
+            const extraTurnsY1 = (Math.floor(Math.random() * 5) + 4) * 360;
+            const extraTurnsX2 = (Math.floor(Math.random() * 5) + 4) * 360;
+            const extraTurnsY2 = (Math.floor(Math.random() * 5) + 4) * 360;
+
+            const rot1 = faceRotations[result1];
+            const rot2 = faceRotations[result2];
+
+            // Aplicar rotación final + animación 3D
+            dice1.style.transitionDuration = '0.4s';
+            dice2.style.transitionDuration = '0.4s';
+            
+            dice1.style.transform = `rotateX(${rot1.x + extraTurnsX1}deg) rotateY(${rot1.y + extraTurnsY1}deg)`;
+            dice2.style.transform = `rotateX(${rot2.x + extraTurnsX2}deg) rotateY(${rot2.y + extraTurnsY2}deg)`;
+
+            // Esperar a que termine la animación
+            setTimeout(() => {
+                rollCount++;
+                document.getElementById('total-score').innerText = total;
+                document.getElementById('roll-count').innerText = rollCount;
+
+                const historyList = document.getElementById('history-list');
+                if (rollCount === 1) historyList.innerHTML = '';
+
+                const li = document.createElement('li');
+                li.innerHTML = `Lanzamiento #<strong>${rollCount}</strong>: Dado 1 <strong>${result1}</strong> + Dado 2 <strong>${result2}</strong> &rarr; <strong>SUMA: ${total}</strong>`;
+                historyList.appendChild(li);
+                button.disabled = false;
+
+                // Scroll automático al último mensaje
+                historyList.scrollTop = historyList.scrollHeight;
+            }, 900);
+        }
+
+        // Eventos
+        document.getElementById('roll-button').addEventListener('click', rollDice);
+    </script>
+</body>
+</html>
